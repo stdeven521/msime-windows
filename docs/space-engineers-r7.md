@@ -4,7 +4,7 @@ This branch preserves the v0.11.1 baseline (`dd018f79858314ed542a47c528608752b13
 
 ## Compatibility scope
 
-This unofficial modification was created specifically for Space Engineers 1. Other games, including Space Engineers 2, have not been tested; compatibility is not guaranteed. Validation currently covers the windowed configuration listed below.
+This unofficial modification targets Space Engineers and similar games with Chinese input compatibility problems. Only Space Engineers 1 has been tested successfully. Other games, including Space Engineers 2, remain untested; they are potential future adaptation targets, not confirmed supported games. The game-specific behavior currently matches SpaceEngineers.exe only. Validation covers the windowed configuration listed below.
 
 ## Changes
 
