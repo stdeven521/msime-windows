@@ -1,4 +1,14 @@
-# 水杉输入法
+# 水杉输入法 · 太空工程师 1 兼容版
+
+本修改版基于 [水杉输入法 v0.11.1](https://github.com/metasequoiaime/msime-windows)，专门为《太空工程师 1》（Space Engineers）的原生聊天框中文输入创建，属于非官方兼容分支。原项目的版权、许可证与来源说明保留。
+
+**目前仅针对《太空工程师 1》完成游戏兼容性测试。其他游戏（包括《太空工程师 2》）尚未测试，不承诺兼容。**
+
+已验证环境：Windows 11、Steam 版 Space Engineers 01_210_014、DX11 窗口模式。已验证中文组合、候选与选词、中文上屏、英文和普通空格，以及关闭聊天后的游戏操作、Alt+Tab 与记事本基础输入。
+
+游戏内使用半角兼容策略，不提供全角转换；其他显示模式尚未单独验证。修改内容、构建与诊断说明见 [r7 兼容说明](docs/space-engineers-r7.md)。
+
+以下官网、徽章与原版下载链接属于上游水杉项目，不代表本兼容分支的构建或发布状态。
 
 [官网](https://msime.app) · [用户文档](https://msime.app/docs/) · [隐私说明](PRIVACY.md) · [代码签名策略 / Code signing policy](docs/code-signing-policy.md) · [English README](README.en.md)
 

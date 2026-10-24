@@ -2,6 +2,10 @@
 
 This branch preserves the v0.11.1 baseline (`dd018f79858314ed542a47c528608752b13bd261`) and the tested Space Engineers changes. It is an unofficial fork of https://github.com/metasequoiaime/msime-windows; the upstream license and notices remain applicable.
 
+## Compatibility scope
+
+This unofficial modification was created specifically for Space Engineers 1. Other games, including Space Engineers 2, have not been tested; compatibility is not guaranteed. Validation currently covers the windowed configuration listed below.
+
 ## Changes
 
 - Fall back to `TF_CreateCategoryMgr` when COMless activation cannot create the category manager through COM. The affected game returned `E_NOINTERFACE`; the fallback and activation succeeded in the real host.
