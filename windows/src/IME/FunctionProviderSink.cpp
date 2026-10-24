@@ -12,12 +12,12 @@ BOOL CMetasequoiaIME::_InitFunctionProviderSink()
 {
     ITfSourceSingle *pSourceSingle = nullptr;
     BOOL ret = FALSE;
-    if (SUCCEEDED(_pThreadMgr->QueryInterface(IID_ITfSourceSingle, (void **)&pSourceSingle)))
+    if (SUCCEEDED(EarlyGameTrace::Result(L"FunctionProviderSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSourceSingle, (void **)&pSourceSingle))))
     {
         IUnknown *punk = nullptr;
         if (SUCCEEDED(QueryInterface(IID_IUnknown, (void **)&punk)))
         {
-            if (SUCCEEDED(pSourceSingle->AdviseSingleSink(_tfClientId, IID_ITfFunctionProvider, punk)))
+            if (SUCCEEDED(EarlyGameTrace::Result(L"FunctionProviderSink-AdviseSingleSink", pSourceSingle->AdviseSingleSink(_tfClientId, IID_ITfFunctionProvider, punk))))
             {
                 if (SUCCEEDED(CSearchCandidateProvider::CreateInstance(&_pITfFnSearchCandidateProvider,
                                                                        (ITfTextInputProcessorEx *)this)))
@@ -47,7 +47,7 @@ void CMetasequoiaIME::_UninitFunctionProviderSink()
     }
 
     ITfSourceSingle *pSourceSingle = nullptr;
-    if (SUCCEEDED(_pThreadMgr->QueryInterface(IID_ITfSourceSingle, (void **)&pSourceSingle)))
+    if (SUCCEEDED(EarlyGameTrace::Result(L"FunctionProviderSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSourceSingle, (void **)&pSourceSingle))))
     {
         pSourceSingle->UnadviseSingleSink(_tfClientId, IID_ITfFunctionProvider);
         pSourceSingle->Release();

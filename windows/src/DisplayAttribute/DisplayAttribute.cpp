@@ -110,6 +110,21 @@ BOOL CMetasequoiaIME::_InitDisplayAttributeGuidAtom()
     ITfCategoryMgr *pCategoryMgr = nullptr;
     HRESULT hr = CoCreateInstance(CLSID_TF_CategoryMgr, nullptr, CLSCTX_INPROC_SERVER, IID_ITfCategoryMgr,
                                   (void **)&pCategoryMgr);
+    EarlyGameTrace::Result(L"CategoryMgr-CoCreateInstance", hr);
+
+    // COMless hosts can have no COM apartment or an MTA. The category manager
+    // interface cannot always be marshalled through CoCreateInstance there.
+    // Use TSF's apartment-independent factory only for this activation mode.
+    if (FAILED(hr) && _IsComLess())
+    {
+        const HMODULE tsf = GetModuleHandleW(L"msctf.dll");
+        const auto createCategoryMgr =
+            tsf ? reinterpret_cast<HRESULT(WINAPI *)(ITfCategoryMgr **)>(GetProcAddress(tsf, "TF_CreateCategoryMgr"))
+                : nullptr;
+        if (createCategoryMgr)
+            hr = createCategoryMgr(&pCategoryMgr);
+        EarlyGameTrace::Result(L"CategoryMgr-comless-factory", hr);
+    }
 
     if (FAILED(hr))
     {

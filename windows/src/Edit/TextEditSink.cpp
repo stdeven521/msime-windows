@@ -194,7 +194,7 @@ BOOL CMetasequoiaIME::_InitTextEditSink(_In_opt_ ITfDocumentMgr *pDocMgr)
     // clear out any previous sink first
     if (_textEditSinkCookie != TF_INVALID_COOKIE)
     {
-        if (SUCCEEDED(_pTextEditSinkContext->QueryInterface(IID_ITfSource, (void **)&pSource)))
+        if (SUCCEEDED(EarlyGameTrace::Result(L"TextEditSink-QueryInterface", _pTextEditSinkContext->QueryInterface(IID_ITfSource, (void **)&pSource))))
         {
             pSource->UnadviseSink(_textEditSinkCookie);
             pSource->Release();
@@ -221,9 +221,9 @@ BOOL CMetasequoiaIME::_InitTextEditSink(_In_opt_ ITfDocumentMgr *pDocMgr)
     }
 
     ret = FALSE;
-    if (SUCCEEDED(_pTextEditSinkContext->QueryInterface(IID_ITfSource, (void **)&pSource)))
+    if (SUCCEEDED(EarlyGameTrace::Result(L"TextEditSink-QueryInterface", _pTextEditSinkContext->QueryInterface(IID_ITfSource, (void **)&pSource))))
     {
-        if (SUCCEEDED(pSource->AdviseSink(IID_ITfTextEditSink, (ITfTextEditSink *)this, &_textEditSinkCookie)))
+        if (SUCCEEDED(EarlyGameTrace::Result(L"TextEditSink-AdviseSink", pSource->AdviseSink(IID_ITfTextEditSink, (ITfTextEditSink *)this, &_textEditSinkCookie))))
         {
             ret = TRUE;
         }

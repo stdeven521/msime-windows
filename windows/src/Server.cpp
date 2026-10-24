@@ -1,3 +1,4 @@
+#include "EarlyGameTrace.h"
 #include "Private.h"
 #include "Globals.h"
 #include "MetasequoiaIME.h"
@@ -135,7 +136,11 @@ STDAPI_(ULONG) CClassFactory::Release()
 
 STDAPI CClassFactory::CreateInstance(_In_opt_ IUnknown *pUnkOuter, _In_ REFIID riid, _COM_Outptr_ void **ppvObj)
 {
-    return _pfnCreateInstance(pUnkOuter, riid, ppvObj);
+    EarlyGameTrace::Initialize();
+    EarlyGameTrace::Event(L"factory-create-enter");
+    const HRESULT result = _pfnCreateInstance(pUnkOuter, riid, ppvObj);
+    EarlyGameTrace::Event(L"factory-create-result", result);
+    return result;
 }
 
 //+---------------------------------------------------------------------------
@@ -197,6 +202,8 @@ void FreeGlobalObjects(void)
 //----------------------------------------------------------------------------
 _Check_return_ STDAPI DllGetClassObject(_In_ REFCLSID rclsid, _In_ REFIID riid, _Outptr_ void **ppv)
 {
+    EarlyGameTrace::Initialize();
+    EarlyGameTrace::Event(L"DllGetClassObject");
     if (classFactoryObjects[0] == nullptr)
     {
         EnterCriticalSection(&Global::CS);

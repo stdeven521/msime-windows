@@ -1784,6 +1784,7 @@ HRESULT CMetasequoiaIME::_InvokeKeyHandler(_In_ ITfContext *pContext, UINT code,
         _FailDeferredKey(deferredReplayToken, DeferredKeyFailureReason::EditSessionRequestFailed);
     }
 
+    EarlyGameTrace::Event(L"key-edit-session-request", hr, editSessionHr);
     pEditSession->Release();
 
 Exit:

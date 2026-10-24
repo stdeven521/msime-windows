@@ -14,6 +14,14 @@ POINT GetPhysicalTextAnchor(_In_ ITfContextView *pContextView, _In_ const RECT &
     if (SUCCEEDED(pContextView->GetWnd(&hostWindow)) && hostWindow)
     {
         hostWindow = GetAncestor(hostWindow, GA_ROOT);
+        if (hostWindow && Global::IsSpaceEngineersProcess(Global::current_process_name))
+        {
+            // Its zero-width WinForms EDIT reports an off-screen caret. Keep
+            // the candidate card visible inside the game client instead.
+            POINT clientAnchor{16, 48};
+            if (ClientToScreen(hostWindow, &clientAnchor))
+                anchor = clientAnchor;
+        }
         MONITORINFO monitorInfo{sizeof(monitorInfo)};
         if (hostWindow && Global::IsCandidatePinnedTopLeftProcess(Global::current_process_name) &&
             GetMonitorInfoW(MonitorFromWindow(hostWindow, MONITOR_DEFAULTTONEAREST), &monitorInfo))

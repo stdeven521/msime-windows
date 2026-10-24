@@ -54,6 +54,7 @@ FocusedField ResolveFocusedField(_In_opt_ ITfDocumentMgr *documentMgr)
 
 STDAPI CMetasequoiaIME::OnInitDocumentMgr(_In_ ITfDocumentMgr *pDocMgr)
 {
+    EarlyGameTrace::Event(L"OnInitDocumentMgr", reinterpret_cast<ULONG_PTR>(pDocMgr));
     pDocMgr;
     return E_NOTIMPL;
 }
@@ -68,6 +69,7 @@ STDAPI CMetasequoiaIME::OnInitDocumentMgr(_In_ ITfDocumentMgr *pDocMgr)
 
 STDAPI CMetasequoiaIME::OnUninitDocumentMgr(_In_ ITfDocumentMgr *pDocMgr)
 {
+    EarlyGameTrace::Event(L"OnUninitDocumentMgr", reinterpret_cast<ULONG_PTR>(pDocMgr));
     pDocMgr;
     return E_NOTIMPL;
 }
@@ -88,6 +90,7 @@ STDAPI CMetasequoiaIME::OnSetFocus(_In_ ITfDocumentMgr *pDocMgrFocus, _In_ ITfDo
         return S_OK;
     }
 
+    EarlyGameTrace::Event(L"document-focus", reinterpret_cast<ULONG_PTR>(pDocMgrFocus));
     const bool documentChanged = (pDocMgrFocus == nullptr) != (_pDocMgrLastFocused == nullptr) ||
                                  (pDocMgrFocus && !_IsSameComObject(pDocMgrFocus, _pDocMgrLastFocused));
     if (documentChanged)
@@ -128,6 +131,7 @@ STDAPI CMetasequoiaIME::OnSetFocus(_In_ ITfDocumentMgr *pDocMgrFocus, _In_ ITfDo
     // as moving to another one, however focus was routed meanwhile.
     {
         const FocusedField field = ResolveFocusedField(pDocMgrFocus);
+        EarlyGameTrace::Event(L"document-editable", field.editable, reinterpret_cast<ULONG_PTR>(field.window));
         const bool focusWindowChanged = field.window != _focusAnnouncementWindow;
         const bool focusSessionStarted = !Global::g_connected;
         const bool announce = !windowsTextInputHostTransition &&
@@ -265,6 +269,7 @@ STDAPI CMetasequoiaIME::OnSetFocus(_In_ ITfDocumentMgr *pDocMgrFocus, _In_ ITfDo
 
 STDAPI CMetasequoiaIME::OnPushContext(_In_ ITfContext *pContext)
 {
+    EarlyGameTrace::Event(L"OnPushContext", reinterpret_cast<ULONG_PTR>(pContext));
     _HandleFocusedContextStackChange(pContext);
     return S_OK;
 }
@@ -278,6 +283,7 @@ STDAPI CMetasequoiaIME::OnPushContext(_In_ ITfContext *pContext)
 
 STDAPI CMetasequoiaIME::OnPopContext(_In_ ITfContext *pContext)
 {
+    EarlyGameTrace::Event(L"OnPopContext", reinterpret_cast<ULONG_PTR>(pContext));
     _HandleFocusedContextStackChange(pContext);
     return S_OK;
 }
@@ -363,13 +369,13 @@ BOOL CMetasequoiaIME::_InitThreadMgrEventSink()
     ITfSource *pSource = nullptr;
     BOOL ret = FALSE;
 
-    if (FAILED(_pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource)))
+    if (FAILED(EarlyGameTrace::Result(L"ThreadMgrEventSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource))))
     {
         return ret;
     }
 
     if (FAILED(
-            pSource->AdviseSink(IID_ITfThreadMgrEventSink, (ITfThreadMgrEventSink *)this, &_threadMgrEventSinkCookie)))
+            EarlyGameTrace::Result(L"ThreadMgrEventSink-AdviseSink", pSource->AdviseSink(IID_ITfThreadMgrEventSink, (ITfThreadMgrEventSink *)this, &_threadMgrEventSinkCookie))))
     {
         _threadMgrEventSinkCookie = TF_INVALID_COOKIE;
         goto Exit;
@@ -398,7 +404,7 @@ void CMetasequoiaIME::_UninitThreadMgrEventSink()
         return;
     }
 
-    if (SUCCEEDED(_pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource)))
+    if (SUCCEEDED(EarlyGameTrace::Result(L"ThreadMgrEventSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource))))
     {
         pSource->UnadviseSink(_threadMgrEventSinkCookie);
         pSource->Release();

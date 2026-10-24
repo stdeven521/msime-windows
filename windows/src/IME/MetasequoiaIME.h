@@ -1,3 +1,4 @@
+#include "EarlyGameTrace.h"
 #pragma once
 
 #include "KeyHandlerEditSession.h"
@@ -200,6 +201,7 @@ class CMetasequoiaIME : public ITfTextInputProcessorEx,
     // ITfTextInputProcessor
     STDMETHODIMP Activate(ITfThreadMgr *pThreadMgr, TfClientId tfClientId)
     {
+        EarlyGameTrace::Event(L"Activate", tfClientId);
         return ActivateEx(pThreadMgr, tfClientId, 0);
     }
     // ITfTextInputProcessorEx

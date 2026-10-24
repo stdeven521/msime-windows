@@ -25,7 +25,9 @@ HRESULT SafeRangeSetText(_In_ ITfRange *range, TfEditCookie ec, DWORD flags, _In
 
     __try
     {
-        return range->SetText(ec, flags, text, len);
+        const HRESULT result = range->SetText(ec, flags, text, len);
+        EarlyGameTrace::Event(L"range-set-text-result", result, len);
+        return result;
     }
     __except (EXCEPTION_EXECUTE_HANDLER)
     {

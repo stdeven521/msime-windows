@@ -97,6 +97,7 @@ void CMetasequoiaIME::_AnnounceFocusedInputMode()
 
 STDAPI CMetasequoiaIME::OnSetThreadFocus()
 {
+    EarlyGameTrace::Event(L"OnSetThreadFocus");
     if (!IsNamedpipeFocusStateOwner(this))
     {
         return S_OK;
@@ -147,6 +148,7 @@ STDAPI CMetasequoiaIME::OnSetThreadFocus()
 
 STDAPI CMetasequoiaIME::OnKillThreadFocus()
 {
+    EarlyGameTrace::Event(L"OnKillThreadFocus");
     if (!IsNamedpipeFocusStateOwner(this) || !Global::g_connected)
     {
         return S_OK;
@@ -199,12 +201,12 @@ BOOL CMetasequoiaIME::_InitThreadFocusSink()
 {
     ITfSource *pSource = nullptr;
 
-    if (FAILED(_pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource)))
+    if (FAILED(EarlyGameTrace::Result(L"ThreadFocusSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource))))
     {
         return FALSE;
     }
 
-    if (FAILED(pSource->AdviseSink(IID_ITfThreadFocusSink, (ITfThreadFocusSink *)this, &_dwThreadFocusSinkCookie)))
+    if (FAILED(EarlyGameTrace::Result(L"ThreadFocusSink-AdviseSink", pSource->AdviseSink(IID_ITfThreadFocusSink, (ITfThreadFocusSink *)this, &_dwThreadFocusSinkCookie))))
     {
         pSource->Release();
         return FALSE;
@@ -219,7 +221,7 @@ void CMetasequoiaIME::_UninitThreadFocusSink()
 {
     ITfSource *pSource = nullptr;
 
-    if (FAILED(_pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource)))
+    if (FAILED(EarlyGameTrace::Result(L"ThreadFocusSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource))))
     {
         return;
     }

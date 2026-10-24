@@ -52,6 +52,11 @@ inline bool IsUiLessIgnoredProcess(const std::wstring &processName)
     return IsProcessInList(processName, UILESS_IGNORED_APPS);
 }
 
+inline bool IsSpaceEngineersProcess(const std::wstring &processName)
+{
+    return CompareStringOrdinal(processName.c_str(), -1, L"SpaceEngineers.exe", -1, TRUE) == CSTR_EQUAL;
+}
+
 inline bool IsCandidatePinnedTopLeftProcess(const std::wstring &processName)
 {
     return IsProcessInList(processName, CANDIDATE_PINNED_TOP_LEFT_APPS);

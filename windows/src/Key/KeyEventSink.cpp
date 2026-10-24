@@ -444,6 +444,19 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                                              Global::MetasequoiaIMEGuidCompartmentDoubleSingleByte);
     CompartmentDoubleSingleByte._GetCompartmentBOOL(isDoubleSingleByte);
 
+    // The game's Chinese bitmap fonts lack full-width Latin glyphs and U+3000.
+    // Keep ASCII in the host's normal input path. This is an effective mode for
+    // this host only: do not overwrite the user's shared width compartment.
+    // Chinese composition classification below still owns Space for selection.
+    if (_IsComLess() && Global::IsSpaceEngineersProcess(Global::current_process_name))
+    {
+        if (isDoubleSingleByte)
+        {
+            EarlyGameTrace::Event(L"se-effective-halfwidth", isOpen);
+        }
+        isDoubleSingleByte = FALSE;
+    }
+
     BOOL isPunctuation = FALSE;
     CCompartment CompartmentPunctuation(_pThreadMgr, _tfClientId, Global::MetasequoiaIMEGuidCompartmentPunctuation);
     CompartmentPunctuation._GetCompartmentBOOL(isPunctuation);
@@ -461,6 +474,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
     // If the keyboard is disabled(e.g. no focused edit control), we don't eat keys.
     if (_IsKeyboardDisabled())
     {
+        EarlyGameTrace::Event(L"classify-return-1", isOpen, isDoubleSingleByte, isPunctuation);
         return FALSE;
     }
 
@@ -483,6 +497,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
     // if the keyboard is closed, we don't eat keys, with the exception of the touch keyboard specials keys
     if (!isOpen && !isDoubleSingleByte && !isPunctuation)
     {
+        EarlyGameTrace::Event(L"classify-return-2", isOpen, isDoubleSingleByte, isPunctuation);
         return isTouchKeyboardSpecialKeys;
     }
 
@@ -507,6 +522,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                 pKeyState->Category = CATEGORY_COMPOSING;
                 pKeyState->Function = FUNCTION_TOGGLE_CHARACTER_SET;
             }
+            EarlyGameTrace::Event(L"classify-return-3", isOpen, isDoubleSingleByte, isPunctuation);
             return TRUE;
         }
         // Keep the Chinese compartment open: this only toggles the
@@ -518,6 +534,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                 pKeyState->Category = CATEGORY_COMPOSING;
                 pKeyState->Function = FUNCTION_TOGGLE_ENGLISH_CANDIDATES;
             }
+            EarlyGameTrace::Event(L"classify-return-4", isOpen, isDoubleSingleByte, isPunctuation);
             return TRUE;
         }
 
@@ -535,6 +552,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                 pKeyState->Category = CATEGORY_CANDIDATE;
                 pKeyState->Function = FUNCTION_SERVER_CANDIDATE_KEY;
             }
+            EarlyGameTrace::Event(L"classify-return-5", isOpen, isDoubleSingleByte, isPunctuation);
             return TRUE;
         }
 
@@ -554,8 +572,10 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                     pKeyState->Category = CATEGORY_COMPOSING;
                     pKeyState->Function = segmentEdit;
                 }
+                EarlyGameTrace::Event(L"classify-return-6", isOpen, isDoubleSingleByte, isPunctuation);
                 return TRUE;
             }
+            EarlyGameTrace::Event(L"classify-return-7", isOpen, isDoubleSingleByte, isPunctuation);
             return isTouchKeyboardSpecialKeys;
         }
 
@@ -570,6 +590,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
         // CapsLock alphabet keys belong to the application unless input is already in progress
         if (ShouldPassCapsLockAlphabet(isCapsLockOn, isInputInProgress, *pCodeOut, wch))
         {
+            EarlyGameTrace::Event(L"classify-return-8", isOpen, isDoubleSingleByte, isPunctuation);
             return isTouchKeyboardSpecialKeys;
         }
 
@@ -585,6 +606,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                                                                 _isCandidateWithWildcard, pKeyState);
         if (ret)
         {
+            EarlyGameTrace::Event(L"classify-return-9", isOpen, isDoubleSingleByte, isPunctuation);
             return TRUE;
         }
 
@@ -604,6 +626,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                     pKeyState->Category = CATEGORY_COMPOSING;
                     pKeyState->Function = FUNCTION_SMART_PUNCTUATION_CONVERT;
                 }
+                EarlyGameTrace::Event(L"classify-return-10", isOpen, isDoubleSingleByte, isPunctuation);
                 return TRUE;
             }
             if (*pCodeOut != VK_DECIMAL && _CanInterceptSmartPunctuationRevert(wch))
@@ -613,6 +636,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                     pKeyState->Category = CATEGORY_COMPOSING;
                     pKeyState->Function = FUNCTION_SMART_PUNCTUATION_REVERT;
                 }
+                EarlyGameTrace::Event(L"classify-return-11", isOpen, isDoubleSingleByte, isPunctuation);
                 return TRUE;
             }
         }
@@ -632,6 +656,7 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                 pKeyState->Category = CATEGORY_COMPOSING;
                 pKeyState->Function = FUNCTION_PUNCTUATION;
             }
+            EarlyGameTrace::Event(L"classify-return-12", isOpen, isDoubleSingleByte, isPunctuation);
             return TRUE;
         }
     }
@@ -648,10 +673,12 @@ BOOL CMetasequoiaIME::_IsKeyEaten(         //
                 pKeyState->Category = CATEGORY_COMPOSING;
                 pKeyState->Function = FUNCTION_DOUBLE_SINGLE_BYTE;
             }
+            EarlyGameTrace::Event(L"classify-return-13", isOpen, isDoubleSingleByte, isPunctuation);
             return TRUE;
         }
     }
 
+    EarlyGameTrace::Event(L"classify-return-14", isOpen, isDoubleSingleByte, isPunctuation);
     return isTouchKeyboardSpecialKeys;
 }
 
@@ -686,7 +713,6 @@ WCHAR CMetasequoiaIME::ConvertVKey(UINT code)
     {
         return wch;
     }
-
     return 0;
 }
 
@@ -706,12 +732,14 @@ BOOL CMetasequoiaIME::_IsKeyboardDisabled()
 
     if ((_pThreadMgr->GetFocus(&pDocMgrFocus) != S_OK) || (pDocMgrFocus == NULL))
     {
+        EarlyGameTrace::Event(L"keyboard-disabled-no-document");
         fDisabled = TRUE;
         goto Exit;
     }
 
     if ((pDocMgrFocus->GetTop(&pContext) != S_OK) || (pContext == NULL))
     {
+        EarlyGameTrace::Event(L"keyboard-disabled-no-context");
         fDisabled = TRUE;
         goto Exit;
     }
@@ -728,7 +756,10 @@ BOOL CMetasequoiaIME::_IsKeyboardDisabled()
             if (pCompartmentDisabled->GetValue(&var) == S_OK)
             {
                 if (var.vt == VT_I4) // Even VT_EMPTY, GetValue() can succeed
+                {
                     fDisabled = (BOOL)var.lVal;
+                    EarlyGameTrace::Event(L"keyboard-disabled-compartment", fDisabled);
+                }
             }
             pCompartmentDisabled->Release();
         }
@@ -740,7 +771,10 @@ BOOL CMetasequoiaIME::_IsKeyboardDisabled()
             if (pCompartmentEmptyContext->GetValue(&var) == S_OK)
             {
                 if (var.vt == VT_I4) // Even VT_EMPTY, GetValue() can succeed
+                {
+                    EarlyGameTrace::Event(L"empty-context-compartment", var.lVal, fDisabled);
                     fDisabled = (BOOL)var.lVal;
+                }
             }
             pCompartmentEmptyContext->Release();
         }
@@ -764,6 +798,7 @@ Exit:
 
 STDAPI CMetasequoiaIME::OnSetFocus(BOOL fForeground)
 {
+    EarlyGameTrace::Event(L"key-focus", fForeground);
     // Activation can precede keystroke focus (Notepad TIP reload). TSF need
     // not send another document-focus callback before delivering keys.
     if (ShouldRecoverNamedpipeOnKeyFocus(fForeground != FALSE, Global::g_connected, IsNamedpipeFocusStateOwner(this)))
@@ -859,6 +894,7 @@ void CMetasequoiaIME::_NotePassthroughStatistics(UINT virtualKey, WCHAR wch, boo
 
 STDAPI CMetasequoiaIME::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lParam, BOOL *pIsEaten)
 {
+    EarlyGameTrace::Event(L"OnTestKeyDown", reinterpret_cast<ULONG_PTR>(pContext));
     if (pContext == nullptr || pIsEaten == nullptr)
     {
         return E_INVALIDARG;
@@ -1024,6 +1060,7 @@ STDAPI CMetasequoiaIME::OnTestKeyDown(ITfContext *pContext, WPARAM wParam, LPARA
 
 STDAPI CMetasequoiaIME::OnKeyDown(ITfContext *pContext, WPARAM wParam, LPARAM lParam, BOOL *pIsEaten)
 {
+    EarlyGameTrace::Event(L"OnKeyDown", reinterpret_cast<ULONG_PTR>(pContext));
     if (pContext == nullptr || pIsEaten == nullptr)
     {
         return E_INVALIDARG;
@@ -1586,6 +1623,7 @@ CMetasequoiaIME::KeyDownDispatchResult CMetasequoiaIME::_DispatchKeyDown(
 
 STDAPI CMetasequoiaIME::OnTestKeyUp(ITfContext *pContext, WPARAM wParam, LPARAM lParam, BOOL *pIsEaten)
 {
+    EarlyGameTrace::Event(L"OnTestKeyUp", reinterpret_cast<ULONG_PTR>(pContext));
     if (pContext == nullptr || pIsEaten == nullptr)
     {
         return E_INVALIDARG;
@@ -1666,6 +1704,7 @@ STDAPI CMetasequoiaIME::OnTestKeyUp(ITfContext *pContext, WPARAM wParam, LPARAM 
 
 STDAPI CMetasequoiaIME::OnKeyUp(ITfContext *pContext, WPARAM wParam, LPARAM lParam, BOOL *pIsEaten)
 {
+    EarlyGameTrace::Event(L"OnKeyUp", reinterpret_cast<ULONG_PTR>(pContext));
     if (pContext == nullptr || pIsEaten == nullptr)
     {
         return E_INVALIDARG;
@@ -1802,12 +1841,13 @@ BOOL CMetasequoiaIME::_InitKeyEventSink()
     ITfKeystrokeMgr *pKeystrokeMgr = nullptr;
     HRESULT hr = S_OK;
 
-    if (FAILED(_pThreadMgr->QueryInterface(IID_ITfKeystrokeMgr, (void **)&pKeystrokeMgr)))
+    if (FAILED(EarlyGameTrace::Result(L"KeyEventSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfKeystrokeMgr, (void **)&pKeystrokeMgr))))
     {
         return FALSE;
     }
 
     hr = pKeystrokeMgr->AdviseKeyEventSink(_tfClientId, (ITfKeyEventSink *)this, TRUE);
+    EarlyGameTrace::Event(L"AdviseKeyEventSink", hr, _tfClientId);
 
     pKeystrokeMgr->Release();
 
@@ -1825,7 +1865,7 @@ void CMetasequoiaIME::_UninitKeyEventSink()
 {
     ITfKeystrokeMgr *pKeystrokeMgr = nullptr;
 
-    if (FAILED(_pThreadMgr->QueryInterface(IID_ITfKeystrokeMgr, (void **)&pKeystrokeMgr)))
+    if (FAILED(EarlyGameTrace::Result(L"KeyEventSink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfKeystrokeMgr, (void **)&pKeystrokeMgr))))
     {
         return;
     }

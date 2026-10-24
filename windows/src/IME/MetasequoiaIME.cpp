@@ -223,6 +223,8 @@ HRESULT CMetasequoiaIME::CreateInstance(_In_ IUnknown *pUnkOuter, REFIID riid, _
 
 CMetasequoiaIME::CMetasequoiaIME()
 {
+    EarlyGameTrace::Initialize();
+    EarlyGameTrace::Event(L"object-create", reinterpret_cast<ULONG_PTR>(this));
     DllAddRef();
 
     _pThreadMgr = nullptr;
@@ -334,6 +336,7 @@ thread_local CMetasequoiaIME *CMetasequoiaIME::_bareShiftHookOwner = nullptr;
 
 CMetasequoiaIME::~CMetasequoiaIME()
 {
+    EarlyGameTrace::Event(L"object-destroy", reinterpret_cast<ULONG_PTR>(this));
     _UninitBareShiftKeyboardHook();
     _ClearDeferredKeyDowns();
     // Deactivate normally owns the unbind.  Keep this owner-aware fallback for
@@ -769,6 +772,7 @@ STDAPI_(ULONG) CMetasequoiaIME::Release()
 
 STDAPI CMetasequoiaIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClientId, DWORD dwFlags)
 {
+    EarlyGameTrace::Event(L"ActivateEx-enter", tfClientId, dwFlags, reinterpret_cast<ULONG_PTR>(pThreadMgr));
     _pThreadMgr = pThreadMgr;
     _pThreadMgr->AddRef();
 
@@ -779,7 +783,11 @@ STDAPI CMetasequoiaIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClient
     // give two lists.
     const bool valveGame = Global::IsUiLessIgnoredProcess(Global::current_process_name);
     const bool gameCompatName = valveGame && !Global::ReadGameCompatProfileName().empty();
-    Global::IgnoreHostUiLess = valveGame && !gameCompatName;
+    // Space Engineers' COMless WinForms bridge returns pbShow=FALSE, but the
+    // native chat does not display our TSF candidate list. Use the Server UI
+    // while retaining the normal TSF composition/commit and focus lifecycle.
+    const bool spaceEngineers = _IsComLess() && Global::IsSpaceEngineersProcess(Global::current_process_name);
+    Global::IgnoreHostUiLess = (valveGame && !gameCompatName) || spaceEngineers;
     // These games only say so in BeginUIElement, which runs after the first key of a composition has already gone to
     // the Server without the UI-less flag; that key would then get the Server's HTML candidate page. Known upfront.
     Global::HostUiLessMode = (_IsUiLessMode() && !Global::IgnoreHostUiLess) || gameCompatName;
@@ -815,8 +823,10 @@ STDAPI CMetasequoiaIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClient
 
     if (!_InitThreadMgrEventSink())
     {
+        EarlyGameTrace::Event(L"_InitThreadMgrEventSink-failed");
         goto ExitError;
     }
+    EarlyGameTrace::Event(L"_InitThreadMgrEventSink-ok");
 
     // Register generic window class for message-only window
     {
@@ -848,6 +858,7 @@ STDAPI CMetasequoiaIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClient
 
     BOOL hasThreadFocus = FALSE;
     const HRESULT threadFocusResult = _pThreadMgr->IsThreadFocus(&hasThreadFocus);
+    EarlyGameTrace::Event(L"activation-thread-focus", threadFocusResult, hasThreadFocus);
     // Preserve the historical eager-connect behavior if a host cannot report
     // focus. Otherwise an already-focused activation could remain offline
     // forever because no later focus callback is guaranteed.
@@ -884,33 +895,45 @@ STDAPI CMetasequoiaIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClient
 
     if (!_InitKeyEventSink())
     {
+        EarlyGameTrace::Event(L"_InitKeyEventSink-failed");
         goto ExitError;
     }
+    EarlyGameTrace::Event(L"_InitKeyEventSink-ok");
 
     if (!_InitActiveLanguageProfileNotifySink())
     {
+        EarlyGameTrace::Event(L"_InitActiveLanguageProfileNotifySink-failed");
         goto ExitError;
     }
+    EarlyGameTrace::Event(L"_InitActiveLanguageProfileNotifySink-ok");
 
     if (!_InitThreadFocusSink())
     {
+        EarlyGameTrace::Event(L"_InitThreadFocusSink-failed");
         goto ExitError;
     }
+    EarlyGameTrace::Event(L"_InitThreadFocusSink-ok");
 
     if (!_InitDisplayAttributeGuidAtom())
     {
+        EarlyGameTrace::Event(L"_InitDisplayAttributeGuidAtom-failed");
         goto ExitError;
     }
+    EarlyGameTrace::Event(L"_InitDisplayAttributeGuidAtom-ok");
 
     if (!_InitFunctionProviderSink())
     {
+        EarlyGameTrace::Event(L"_InitFunctionProviderSink-failed");
         goto ExitError;
     }
+    EarlyGameTrace::Event(L"_InitFunctionProviderSink-ok");
 
     if (!_AddTextProcessorEngine())
     {
+        EarlyGameTrace::Event(L"_AddTextProcessorEngine-failed");
         goto ExitError;
     }
+    EarlyGameTrace::Event(L"_AddTextProcessorEngine-ok");
 
     Global::CapsLockEnabled.store((GetKeyState(VK_CAPITAL) & 0x0001) != 0, std::memory_order_relaxed);
 
@@ -930,9 +953,11 @@ STDAPI CMetasequoiaIME::ActivateEx(ITfThreadMgr *pThreadMgr, TfClientId tfClient
     // uses terminal activation/deactivation to reconcile floating-toolbar
     // visibility and status snapshots to update its displayed mode.
 
+    EarlyGameTrace::Event(L"ActivateEx-result", S_OK);
     return S_OK;
 
 ExitError:
+    EarlyGameTrace::Event(L"ActivateEx-result", E_FAIL);
     Deactivate();
     return E_FAIL;
 }
@@ -945,6 +970,7 @@ ExitError:
 
 STDAPI CMetasequoiaIME::Deactivate()
 {
+    EarlyGameTrace::Event(L"Deactivate-enter", reinterpret_cast<ULONG_PTR>(this));
     _UninitBareShiftKeyboardHook();
     Global::HostUiLessMode = false;
     Global::CandidateUiLessMode = false;

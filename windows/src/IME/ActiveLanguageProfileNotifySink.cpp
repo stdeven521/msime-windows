@@ -80,13 +80,13 @@ BOOL CMetasequoiaIME::_InitActiveLanguageProfileNotifySink()
     ITfSource *pSource = nullptr;
     BOOL ret = FALSE;
 
-    if (_pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource) != S_OK)
+    if (EarlyGameTrace::Result(L"ActiveLanguageProfileNotifySink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource)) != S_OK)
     {
         return ret;
     }
 
-    if (pSource->AdviseSink(IID_ITfActiveLanguageProfileNotifySink, (ITfActiveLanguageProfileNotifySink *)this,
-                            &_activeLanguageProfileNotifySinkCookie) != S_OK)
+    if (EarlyGameTrace::Result(L"ActiveLanguageProfileNotifySink-AdviseSink", pSource->AdviseSink(IID_ITfActiveLanguageProfileNotifySink, (ITfActiveLanguageProfileNotifySink *)this,
+                            &_activeLanguageProfileNotifySinkCookie)) != S_OK)
     {
         _activeLanguageProfileNotifySinkCookie = TF_INVALID_COOKIE;
         goto Exit;
@@ -115,7 +115,7 @@ void CMetasequoiaIME::_UninitActiveLanguageProfileNotifySink()
         return; // never Advised
     }
 
-    if (_pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource) == S_OK)
+    if (EarlyGameTrace::Result(L"ActiveLanguageProfileNotifySink-QueryInterface", _pThreadMgr->QueryInterface(IID_ITfSource, (void **)&pSource)) == S_OK)
     {
         pSource->UnadviseSink(_activeLanguageProfileNotifySinkCookie);
         pSource->Release();

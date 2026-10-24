@@ -1,3 +1,4 @@
+#include "EarlyGameTrace.h"
 #include "Ipc.h"
 #include "../../../engine/contracts/ipc_negotiation.h"
 #include <algorithm>
@@ -495,6 +496,7 @@ bool WaitForProtocolReady(uint64_t requestId)
             const bool accepted = FanyImeProtocol::AcceptReply(reply, requestId);
             if (accepted)
                 negotiatedServerCapabilities = FanyImeProtocol::ReplyCapabilities(reply);
+            EarlyGameTrace::Event(L"protocol-ready", accepted, negotiatedServerCapabilities);
             return accepted;
         }
         CachePendingReply(reply);
@@ -514,6 +516,7 @@ bool WritePipeHello(HANDLE hPipeHandle, UINT pipeRole)
                                        FanyImeProtocol::TrilingualCycle | FanyImeProtocol::InputStateShortcuts |
                                        FanyImeProtocol::TemporaryJapaneseLongVowel);
         BOOL ret = WriteFile(hPipeHandle, &hello, sizeof(hello), &bytesWritten, NULL);
+        EarlyGameTrace::Event(L"main-hello-write", ret, bytesWritten, ret ? 0 : GetLastError());
         // Never authorize keys from merely writing a hello. An old Server
         // without negotiation times out into the existing raw-input fallback.
         return ret && bytesWritten == sizeof(hello) && WaitForProtocolReady(hello.request_id);
@@ -527,6 +530,7 @@ bool WritePipeHello(HANDLE hPipeHandle, UINT pipeRole)
 
 bool TryOpenClientPipe(HANDLE &hPipeHandle, const wchar_t *pipeName, UINT pipeRole)
 {
+    EarlyGameTrace::Event(L"pipe-open-enter", pipeRole);
     if (IsValidPipeHandle(hPipeHandle))
     {
         if (pipeRole == FanyImePipeRole::ToTsfWorkerThread && boundWorkerPipeHandle &&
@@ -591,6 +595,7 @@ bool TryOpenClientPipe(HANDLE &hPipeHandle, const wchar_t *pipeName, UINT pipeRo
 
     if (openedPipe == INVALID_HANDLE_VALUE)
     {
+        EarlyGameTrace::Event(L"pipe-open-failed", pipeRole, GetLastError());
         return false;
     }
 
@@ -600,11 +605,13 @@ bool TryOpenClientPipe(HANDLE &hPipeHandle, const wchar_t *pipeName, UINT pipeRo
     DWORD readMode = PIPE_READMODE_MESSAGE | (pipeRole == FanyImePipeRole::Main ? PIPE_NOWAIT : PIPE_WAIT);
     if (!SetNamedPipeHandleState(hPipeHandle, &readMode, nullptr, nullptr))
     {
+        EarlyGameTrace::Event(L"pipe-mode-failed", pipeRole, GetLastError());
         ClosePipeHandleIfValid(hPipeHandle);
         return false;
     }
     if (!WritePipeHello(hPipeHandle, pipeRole))
     {
+        EarlyGameTrace::Event(L"pipe-hello-failed", pipeRole, GetLastError());
         ClosePipeHandleIfValid(hPipeHandle);
         return false;
     }
@@ -631,6 +638,7 @@ bool TryOpenClientPipe(HANDLE &hPipeHandle, const wchar_t *pipeName, UINT pipeRo
         // authorize commits from the preceding endpoint/focus generation.
         RequireNamedpipeFocusActivation();
     }
+    EarlyGameTrace::Event(L"pipe-ready", pipeRole);
     return true;
 }
 } // namespace
@@ -883,6 +891,7 @@ int InitNamedpipe()
 
 int ConnectToAllNamedpipe()
 {
+    EarlyGameTrace::Event(L"connect-all-enter");
     if (!TryOpenClientPipe(hFromServerPipe, FANY_IME_TO_TSF_NAMED_PIPE, FanyImePipeRole::ToTsf))
     {
         return 0;
@@ -1117,6 +1126,7 @@ void DebugTsfKeyLatency(const wchar_t *stage, uint64_t requestId, double elapsed
 void DebugTsfIssue47(const wchar_t *stage, uint64_t requestId, UINT code, WCHAR wch, UINT category, UINT function,
                      int eaten, BOOL composing, size_t virtualKeyLength, HRESULT result, uint64_t correlationToken)
 {
+    EarlyGameTrace::Event(stage, result, eaten, (category << 16) | function);
     if (!Global::TsfDiagnosticLogEnabled.load(std::memory_order_relaxed))
     {
         return;

@@ -196,5 +196,12 @@ add_library(${PROJECT_NAME} SHARED
 
 target_link_libraries(${PROJECT_NAME} PRIVATE fmt::fmt-header-only)
 
+option(MSIME_EARLY_GAME_TRACE "Opt-in Space Engineers metadata trace independent of Server" OFF)
+if(MSIME_EARLY_GAME_TRACE)
+    target_sources(${PROJECT_NAME} PRIVATE src/Global/EarlyGameTrace.cpp)
+    target_compile_definitions(${PROJECT_NAME} PRIVATE MSIME_EARLY_GAME_TRACE=1)
+    target_link_libraries(${PROJECT_NAME} PRIVATE shell32 ole32)
+endif()
+
 set_property(TARGET ${PROJECT_NAME} PROPERTY
     MSVC_RUNTIME_LIBRARY "MultiThreaded$<$<CONFIG:Debug>:Debug>")
