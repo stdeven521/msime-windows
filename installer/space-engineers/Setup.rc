@@ -1,0 +1,36 @@
+#include <windows.h>
+101 RCDATA "staging/MetasequoiaIME_Setup_v0.11.1.exe"
+102 RCDATA "staging/MetasequoiaImeTsf.dll"
+103 RCDATA "Apply-R7.ps1"
+104 RCDATA "Install.ps1"
+105 RCDATA "dll-sha256.txt"
+106 RCDATA "../../LICENSE"
+107 RCDATA "../../THIRD_PARTY_NOTICES.txt"
+108 RCDATA "README.md"
+109 RCDATA "Install-Plan.ps1"
+110 RCDATA "Update.ps1"
+111 RCDATA "staging/MetasequoiaImeServer.exe"
+112 RCDATA "staging/MetasequoiaImeSettings.exe"
+113 RCDATA "staging/MetasequoiaImeServer.exe.sha256"
+114 RCDATA "staging/MetasequoiaImeSettings.exe.sha256"
+1 VERSIONINFO
+FILEVERSION 0,11,1,9010
+PRODUCTVERSION 0,11,1,9010
+FILEOS VOS_NT_WINDOWS32
+FILETYPE VFT_APP
+BEGIN
+ BLOCK "StringFileInfo"
+ BEGIN
+  BLOCK "040904B0"
+  BEGIN
+   VALUE "FileDescription", "Metasequoia Space Engineers r8 ABC Full Setup (Unsigned)"
+   VALUE "FileVersion", "0.11.1.9010"
+   VALUE "ProductName", "Metasequoia Space Engineers Compatibility Fork"
+   VALUE "ProductVersion", "0.11.1-r8-abc"
+  END
+ END
+ BLOCK "VarFileInfo"
+ BEGIN
+  VALUE "Translation", 0x409, 1200
+ END
+END
