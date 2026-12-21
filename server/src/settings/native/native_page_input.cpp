@@ -1,4 +1,5 @@
 #include "settings/native/native_settings_pages.h"
+#include "config/first_words.h"
 
 #include "msimeui/DeviceResources.h"
 #include "msimeui/Fonts.h"
@@ -1534,6 +1535,47 @@ VisualPtr BuildInputPage(PageContext &context)
     SettingsModel *model = &context.model;
     HostServices *host = &context.host;
     PageBuilder page(L"输入");
+
+    // ---- 固定首选词 ----
+    {
+        auto details = std::make_shared<Column>(8.0f);
+        details->Add(Description(L"仅中文全拼生效。默认 d、y、yi 分别首选“的”“有”“一”。"
+                                 L"继续拼写会正常查词。回车或移开焦点保存，留空恢复原排序。",
+                                 0.0f));
+        std::shared_ptr<Row> line;
+        size_t index = 0;
+        for (const auto &entry : first_words::entries)
+        {
+            if (index++ % 3 == 0)
+            {
+                line = std::make_shared<Row>(16.0f);
+                details->Add(line);
+            }
+            auto cell = std::make_shared<Row>(6.0f);
+            cell->Add(MakeSubTitle(Widen(entry.code)));
+            TextField::Options options;
+            options.placeholder = L"自动";
+            auto field = std::make_shared<TextField>(options);
+            const std::string code = entry.code;
+            field->SetOnCommit([model, code](const std::wstring &text) {
+                const auto mode = model->GetString("first_words.mode");
+                if (mode == "custom" || mode == "abc")
+                    model->Update("first_words." + mode + "_" + code, Narrow(text));
+            });
+            context.OnConfig([model, code, field] {
+                const auto mode = model->GetString("first_words.mode");
+                field->SetDisabled(mode == "off");
+                field->SetText(Widen(model->GetString("first_words." + mode + "_" + code)));
+            });
+            cell->Add(field, 1.0f);
+            line->Add(cell, 1.0f);
+        }
+        auto section = MakeToggleSection(L"固定首选词", details);
+        auto selector =
+            BindDropdown(context, "first_words.mode",
+                         Options({{"custom", L"自定义常用字"}, {"abc", L"智能 ABC 常用字"}, {"off", L"关闭"}}));
+        page.AddSection(Col({std::make_shared<SettingRow>(section.expander, selector), section.details}));
+    }
 
     // ---- 输入模式 ----
     {

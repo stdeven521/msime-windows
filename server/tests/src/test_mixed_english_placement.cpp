@@ -1,3 +1,4 @@
+#include "src/config/first_words.h"
 #include "tests/includes/test_framework.h"
 #include "src/ipc/candidate_selection_policy.h"
 
@@ -226,4 +227,45 @@ TEST_CASE(MixedEnglishFirstPageCountUsesDifferentWordsRatherThanCaseVariants)
     REQUIRE_EQ(items[2].word, std::string("works"));
     REQUIRE_EQ(items[3].word, std::string("worked"));
     REQUIRE_EQ(std::count_if(items.begin(), items.end(), [](const WordItem &item) { return item.word == "Work"; }), 1);
+}
+
+TEST_CASE(FirstWordsAreExactAndIndependentAcrossProfiles)
+{
+    first_words::Preferences words;
+    REQUIRE_EQ(words.Lookup("d"), std::string("的"));
+    REQUIRE_EQ(words.Lookup("y"), std::string("有"));
+    REQUIRE_EQ(words.Lookup("yi"), std::string("一"));
+    for (const char *code : {"", "D", "Y", "de", "yin", "ying", "you", "nihao"})
+        REQUIRE(words.Lookup(code).empty());
+    REQUIRE_EQ(words.Lookup("h"), std::string("和"));
+    words.mode = "custom";
+    words.words["custom_y"] = "也";
+    REQUIRE_EQ(words.Lookup("y"), std::string("也"));
+    words.words["custom_y"].clear();
+    REQUIRE(words.Lookup("y").empty());
+    words.mode = "abc";
+    REQUIRE_EQ(words.Lookup("y"), std::string("有"));
+    REQUIRE_EQ(words.Lookup("n"), std::string("年"));
+    REQUIRE_EQ(words.Lookup("zh"), std::string("这"));
+    words.mode = "off";
+    REQUIRE(words.Lookup("yi").empty());
+}
+
+TEST_CASE(FirstWordsSurviveLateMixedResultsWithoutDuplicates)
+{
+    std::vector<WordItem> items{{"yi", "已", 20}, {"yi", "一", 10}, {"yi", "一", 5}};
+    FanyImeIpc::PlaceFirstWord(items, "一");
+    REQUIRE_EQ(items.size(), size_t{2});
+    REQUIRE_EQ(items.front().word, std::string("一"));
+    items.emplace_back("yi", "yi", 0, CandidateSource::EnglishDictionary);
+    items.back().fixed_position = 1;
+    FanyImeIpc::EnglishPlacement placement;
+    placement.first_word = "一";
+    for (int i = 0; i < 2; ++i)
+    {
+        FanyImeIpc::NormalizeMixedCandidateOrder(items, 1, placement);
+        REQUIRE_EQ(items.size(), size_t{3});
+        REQUIRE_EQ(items.front().word, std::string("一"));
+        REQUIRE(items.front().source == CandidateSource::Generated);
+    }
 }

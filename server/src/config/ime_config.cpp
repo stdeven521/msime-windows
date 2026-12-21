@@ -42,6 +42,7 @@ std::string g_session_backend = "legacy";
 
 namespace ime_config_detail
 {
+first_words::Preferences g_first_words;
 SchemeType g_input_scheme = SchemeType::Shuangpin;
 std::string g_input_mode = "chinese";
 std::atomic<bool> g_configured_input_mode_japanese{false};
@@ -456,6 +457,15 @@ bool LoadImeConfig()
             g_candidate_text_color = color.empty() ? "auto" : color;
         }
         g_session_backend = tbl["input"]["session_backend"].value_or(std::string("legacy"));
+        {
+            first_words::Preferences words;
+            const auto mode = tbl["first_words"]["mode"].value_or(std::string("abc"));
+            if (first_words::ValidMode(mode))
+                words.mode = mode;
+            for (auto &[key, value] : words.words)
+                value = tbl["first_words"][key].value_or(std::string(value));
+            g_first_words = std::move(words);
+        }
         g_input_scheme = ParseScheme(tbl["input"]["schema"].value_or(std::string("shuangpin")));
         {
             const std::string mode = tbl["input"]["mode"].value_or(std::string("chinese"));

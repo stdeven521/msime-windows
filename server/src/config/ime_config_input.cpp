@@ -15,6 +15,25 @@
 
 using namespace ime_config_detail;
 
+const first_words::Preferences &GetFirstWords()
+{
+    return g_first_words;
+}
+
+bool SetFirstWord(const std::string &key, const std::string &value)
+{
+    if (key == "mode" ? !first_words::ValidMode(value) : !g_first_words.words.count(key))
+        return false;
+    if (value.size() > 96 || value.find_first_of("\r\n\t") != std::string::npos ||
+        !WriteConfiguredValue("first_words", key, EscapeTomlBasicString(value)))
+        return false;
+    if (key == "mode")
+        g_first_words.mode = value;
+    else
+        g_first_words.words.at(key) = value;
+    return true;
+}
+
 SchemeType GetConfiguredInputScheme()
 {
     return g_input_scheme;

@@ -201,6 +201,7 @@ enum class PageMoveResult
 };
 
 // event_listener_candidates.cpp
+std::string CurrentFirstWord();
 std::string CurrentRankingContextKey();
 std::string EnglishRankingContextKey();
 // 混输英文槽位：按小写输入记（Y 模式去掉前缀），是英文在候选列表里的下标，上限是首页末位。

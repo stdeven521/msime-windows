@@ -311,7 +311,12 @@ std::wstring BuildConfigMessage(bool refresh_skin_catalog)
     nlohmann::json payload = {
         {"type", "configSnapshot"},
         {"data",
-         {{"input",
+         {{"first_words", [] {
+               nlohmann::json words = GetFirstWords().words;
+               words["mode"] = GetFirstWords().mode;
+               return words;
+           }()},
+          {"input",
            {{"mode", GetConfiguredInputMode()},
             {"schema", GetConfiguredInputSchemeName()},
             {"japanese_schema", GetConfiguredJapaneseSchema()},
@@ -636,6 +641,8 @@ void PostConfig(bool refresh_skin_catalog = false)
 bool ApplyConfigUpdate(const json::object &data)
 {
     const std::string path = json::value_to<std::string>(data.at("path"));
+    if (path.rfind("first_words.", 0) == 0)
+        return SetFirstWord(path.substr(sizeof("first_words.") - 1), json::value_to<std::string>(data.at("value")));
     if (path == "input.mode")
         return SetConfiguredInputMode(json::value_to<std::string>(data.at("value")));
     if (path == "input.schema")

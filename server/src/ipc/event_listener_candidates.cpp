@@ -568,9 +568,22 @@ int EnglishSlotMaximum()
     return (std::max)(GetConfiguredCandidatePageSize() - 1, 1);
 }
 
+std::string CurrentFirstWord()
+{
+    if (!g_inputSession || g_english_input_mode || GlobalIme::composition.creating_word.active ||
+        g_inputSession->current_scheme_type() != SchemeType::Quanpin || g_inputSession->has_active_helpcode() ||
+        IsCandidateSubPageActive())
+        return {};
+    const auto input = g_inputSession->get_pinyin_sequence_with_cases();
+    if (g_inputSession->prefix_end() != input.size() || IsSpecialModeCompositionActive(input))
+        return {};
+    return GetFirstWords().Lookup(input);
+}
+
 FanyImeIpc::EnglishPlacement CurrentEnglishPlacement(const std::vector<WordItem> &items)
 {
     FanyImeIpc::EnglishPlacement placement;
+    placement.first_word = CurrentFirstWord();
     // 每页候选数没有英文时也要给：混输 emoji 的首个靠它放到首页末位。
     placement.page_size = static_cast<size_t>(EnglishSlotMaximum()) + 1;
     placement.first_page_count = static_cast<size_t>(GetConfiguredEnglishMixedInputFirstPageCount());
@@ -622,6 +635,7 @@ bool ExpandCandidatesKeepingPagePosition()
         [](const std::string &key, const std::string &value) { return g_inputSession->find_candidate(key, value); },
         g_inputSession->has_active_helpcode());
     PlaceQuickPhrases(expanded, g_inputSession->get_pinyin_sequence_with_cases());
+    FanyImeIpc::PlaceFirstWord(expanded, CurrentFirstWord());
     return FanyImeIpc::SetExpandedCandidatesKeepingPagePosition(ui, std::move(expanded),
                                                                 CurrentEnglishPlacement(ui.items));
 }
@@ -835,6 +849,7 @@ void PrepareCandidateList(uint64_t client_id, uint64_t activation_epoch)
             [](const std::string &key, const std::string &value) { return g_inputSession->find_candidate(key, value); },
             g_inputSession->has_active_helpcode());
         PlaceQuickPhrases(items, current_input);
+        FanyImeIpc::PlaceFirstWord(items, CurrentFirstWord());
         fixedPosMs = segment.Split();
         if (g_inputSession->get_pinyin_sequence().size() == 1 && items.size() > 24)
             items.resize(24);

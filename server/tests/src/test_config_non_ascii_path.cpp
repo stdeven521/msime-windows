@@ -89,6 +89,34 @@ std::string ReadText(const std::filesystem::path &path)
 }
 } // namespace
 
+TEST_CASE(FirstWordsRoundTripFromLegacyConfig)
+{
+    namespace fs = std::filesystem;
+    const auto root = MakeProfileRoot() / L"首选词";
+    const auto data = root / L"metasequoiaime";
+    SeedTemplate(data);
+    ScopedConfigLocation location(root);
+    WriteText(data / L"config.toml", "[input]\nschema = \"quanpin\"\n");
+    InitImeConfig();
+    REQUIRE_EQ(GetFirstWords().Lookup("d"), std::string("的"));
+    REQUIRE(SetFirstWord("custom_d", "地"));
+    REQUIRE(SetFirstWord("mode", "abc"));
+    InitImeConfig();
+    REQUIRE_EQ(GetFirstWords().Lookup("d"), std::string("的"));
+    REQUIRE_EQ(GetFirstWords().Lookup("zh"), std::string("这"));
+    REQUIRE(SetFirstWord("mode", "custom"));
+    InitImeConfig();
+    REQUIRE_EQ(GetFirstWords().Lookup("d"), std::string("地"));
+    REQUIRE(SetFirstWord("custom_d", ""));
+    REQUIRE(!SetFirstWord("mode", "unknown"));
+    REQUIRE(!SetFirstWord("custom_xyz", "错"));
+    InitImeConfig();
+    REQUIRE(GetFirstWords().Lookup("d").empty());
+    REQUIRE_EQ(GetFirstWords().Lookup("yi"), std::string("一"));
+    REQUIRE(GetConfiguredInputScheme() == SchemeType::Quanpin);
+    fs::remove_all(root);
+}
+
 TEST_CASE(config_round_trips_under_non_ascii_profile_path)
 {
     namespace fs = std::filesystem;

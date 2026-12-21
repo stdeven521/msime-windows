@@ -210,7 +210,7 @@ void ApplyAiCandidate(const std::string &candidate, const std::string &identity,
         // The server owns this presentation order; preserve each WordItem's original metadata
         // so selecting a partial or dictionary candidate still follows the normal commit path.
         if (Global::candidate_ui.page_index != 0 || Global::candidate_ui.selected_index_in_page != 0 ||
-            !Jev::Promote(items, candidate))
+            !CurrentFirstWord().empty() || !Jev::Promote(items, candidate))
             return;
         g_jev_word = candidate;
         g_jev_identity = identity;

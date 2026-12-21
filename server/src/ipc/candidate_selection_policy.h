@@ -116,7 +116,20 @@ struct EnglishPlacement
     std::string input;
     size_t page_size = 0;
     size_t first_page_count = 1;
+    std::string first_word;
 };
+
+// Keep the configured result independent of dictionary weights and spelling variants.
+// Generated candidates commit the entire input without training the dictionary.
+inline void PlaceFirstWord(std::vector<WordItem> &items, const std::string &word)
+{
+    if (word.empty())
+        return;
+    items.erase(std::remove_if(items.begin(), items.end(), [&](const WordItem &item) { return item.word == word; }),
+                items.end());
+    items.emplace(items.begin(), "", word, 0, CandidateSource::Generated);
+    items.front().fixed_position = 1;
+}
 
 inline bool IsExactEnglishMatch(const WordItem &item, const EnglishPlacement &placement)
 {
@@ -356,5 +369,6 @@ inline void NormalizeMixedCandidateOrder(std::vector<WordItem> &items, size_t lo
         [](const WordItem &left, const WordItem &right) { return left.fixed_position < right.fixed_position; });
     for (auto &candidate : fixed_english_candidates)
         insert_at(static_cast<size_t>(candidate.fixed_position - 1), std::move(candidate));
+    PlaceFirstWord(items, english_placement.first_word);
 }
 } // namespace FanyImeIpc

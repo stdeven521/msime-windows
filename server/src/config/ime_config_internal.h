@@ -106,6 +106,7 @@ struct ConfigValueUpdate
 };
 
 // 配置状态：定义与初始化顺序都在 ime_config.cpp。
+extern first_words::Preferences g_first_words;
 extern SchemeType g_input_scheme;
 extern std::string g_input_mode;
 enum class ActiveInputMode

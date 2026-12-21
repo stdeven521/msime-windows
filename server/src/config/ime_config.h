@@ -1,6 +1,7 @@
 #pragma once
 
 #include "ai/ai_provider_store.h"
+#include "config/first_words.h"
 #include "engine/core/fuzzy_pinyin_options.h"
 #include "engine/core/scheme_type.h"
 #include "engine/shuangpin/shuangpin_profile.h"
@@ -246,6 +247,8 @@ const std::vector<std::string> &GetSystemFontFamilies();
 // Resolve a GDI/legacy face name (for example "Family W03") to the
 // typographic family name Chromium expects in CSS. Returns the input on failure.
 std::string ResolveSystemFontFamilyForCss(const std::string &font);
+const first_words::Preferences &GetFirstWords();
+bool SetFirstWord(const std::string &key, const std::string &value);
 SchemeType GetConfiguredInputScheme();
 // The Chinese scheme is preserved while Japanese mode is active.
 SchemeType GetConfiguredActiveInputScheme();
