@@ -1,30 +1,32 @@
-# 小马哥水杉输入法 · 游戏中文输入兼容修改版
+# 小马哥水杉输入法 r8 · 太空工程师 1 兼容版
 
-**推荐：[下载完整整合 EXE v2](https://github.com/stdeven521/msime-windows/releases/download/v0.11.1-se-r7/Metasequoia-SpaceEngineers-r7-Full-Setup-v2-unsigned.exe)**
+**[下载 Windows x64 完整安装包](https://github.com/stdeven521/msime-windows/releases/download/v0.11.1-se-r8/Metasequoia-SpaceEngineers-r8-Full-Setup-unsigned.exe)**　[源码分支](https://github.com/stdeven521/msime-windows/tree/space-engineers)　[发布说明与 SHA256](https://github.com/stdeven521/msime-windows/releases/tag/v0.11.1-se-r8)
 
-内含官方 v0.11.1 安装器和 r7 修复 DLL。退出游戏后运行并确认 UAC，完成内置官方向导后自动应用修复，无需另行下载前置包或手动运行补丁。外层 EXE 和修改 DLL 未签名；新包装器已通过构建、7 项安装判断测试和解包校验，尚未在干净 Windows 系统完成端到端安装验收。源码、校验值和详细说明见 [r7 发布页](https://github.com/stdeven521/msime-windows/releases/tag/v0.11.1-se-r7)。
+本版基于[水杉输入法 Windows v0.11.1](https://github.com/metasequoiaime/msime-windows/tree/v0.11.1)，为《太空工程师 1》和有类似中文输入问题的游戏而修改。**目前只有《太空工程师 1》经过游戏实测，其他游戏和《太空工程师 2》尚未测试。**
 
+**本页所在的 develop 保留上游开发代码。** 查阅或构建游戏兼容版请使用 [space-engineers 分支](https://github.com/stdeven521/msime-windows/tree/space-engineers) 或 [含子模块的 r8 源码 ZIP](https://github.com/stdeven521/msime-windows/releases/download/v0.11.1-se-r8/Metasequoia-SpaceEngineers-r8-source.zip)。
 
-> **本修改版是为《太空工程师》（Space Engineers）及类似存在中文输入兼容问题的游戏而修改的水杉输入法。**
->
-> 目标是改善游戏聊天框中无法输入中文、候选不显示、中文无法上屏，以及英文和空格输入异常等问题。
->
-> **目前仅实测通过《太空工程师 1》。其他游戏（包括《太空工程师 2》）尚未测试，不代表已支持。**
+## r8 新增全拼固定首选词
 
-## 本修改版说明
+打开 **水杉设置 → 输入**，选择中文和全拼。页面最上方的 **固定首选词** 默认使用「智能 ABC 常用字」。也可以切换到「自定义常用字」或「关闭」。展开箭头即可修改，回车或移开焦点保存，单项留空恢复词库排序。
 
-基于官方水杉输入法 v0.11.1 的非官方兼容修改，保留原项目来源、版权和 GPL-3.0 许可证。r7 在本机测试中修复了 COMless 初始化、候选显示和全角字符兼容问题；游戏内采用半角策略，保留中文组合与空格选词。
+| 输入 | d | y | yi | i | h | m | n | x | zh | sh | ch |
+| --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- | --- |
+| 第一候选 | 的 | 有 | 一 | 一 | 和 | 没 | 年 | 小 | 这 | 上 | 出 |
 
-已测试：Windows 11、Steam 版《太空工程师 1》01_210_014、DX11 窗口模式。测试者确认中文候选及上屏、英文和普通空格、选字与编辑按键、关闭聊天后的 WASD/快捷键、Alt+Tab 及记事本中文正常。其他显示模式未单独验证。
+只对完整匹配的小写编码置顶。输入 `y` 显示「有」，继续输入 `yi` 则显示「一」，再继续输入 `ying` 会按正常拼音查词。按空格选中第一项。常用字参考[智能 ABC 单键表](https://www.ecsponline.com/yz/B73232A7A27294A2A82E6133D054B84F6000.pdf#page=19)，另外加入了 `yi → 一`。
 
-## 下载本修改版 r7
+## 安装和恢复
 
-**已上传并发布：[r7 发布页（源码、DLL 测试包、补丁、SHA256）](https://github.com/stdeven521/msime-windows/releases/tag/v0.11.1-se-r7)。**
+1. 保存工作，结束正在输入的内容并退出游戏。双击完整 EXE，确认 Windows 管理员提示。首次安装请完成内置的官方 v0.11.1 向导，随后自动应用游戏修复和首选词更新。
+2. 已装对应版本的用户可以直接运行。程序会核对文件并备份原版服务和设置程序，更新时水杉短暂停止。请重启需要输入中文的应用。若游戏内无法选择水杉，请在设置中启用游戏兼容名称「拼音输入法」，完全重启游戏。
+3. 只想恢复默认排序可关闭「固定首选词」。恢复官方程序请给同一个安装包加 `/rollback` 参数，保留用户词库。卸载前请先回滚。
 
-- [下载 r7 x64 DLL 测试包](https://github.com/stdeven521/msime-windows/releases/download/v0.11.1-se-r7/Metasequoia-SpaceEngineers-r7-x64.zip)（需先安装官方 v0.11.1；含安装和回滚脚本）
-- [下载完整修改源码（含子模块）](https://github.com/stdeven521/msime-windows/releases/download/v0.11.1-se-r7/Metasequoia-SpaceEngineers-r7-source.zip)
+**非官方、未签名测试版。** 内置官方安装器保留原签名，外层 EXE、兼容 DLL、服务和设置程序均未签名，管理员窗口输入可能受限。保留原项目 GPL-3.0 许可。
 
-当前通过 Release 附件发布 r7。Git 推送授权尚未完成，默认 develop 代码目录仍以原始代码为主；请使用上面的修改源码包，**不要把 GitHub 自动生成的 Source code 压缩包或下方原版下载链接当作 r7**。
+r8 沿用 r7 的游戏 DLL。在 Windows 11、Steam《太空工程师 1》01_210_014、DX11 窗口模式下，r7 已验证中文组合、候选、英文、空格、聊天关闭后移动和窗口切换。r8 已通过三组自动测试，含 751 项服务端测试。尚未在干净系统完整走完安装向导或在游戏里复测 r8。
+
+[游戏兼容技术说明](https://github.com/stdeven521/msime-windows/blob/space-engineers/docs/space-engineers-r7.md) · [完整安装包构建方法](https://github.com/stdeven521/msime-windows/tree/space-engineers/installer/space-engineers) · [上一版本 r7](https://github.com/stdeven521/msime-windows/releases/tag/v0.11.1-se-r7)
 
 ---
 
